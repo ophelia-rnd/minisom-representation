@@ -32,11 +32,13 @@ som_rep = SomRepresentation.with_derived_params(X_scaled, initial_sigma_factor=2
 som_rep.fit_online(X_scaled, num_iteration=20, use_epochs=True, random_order=True)
 
 # 3. Access MiniSom object, matrix properties, and error metrics
-som = som_rep.som                              # Underlying MiniSom instance
-distance_map = som_rep.distance_map            # Distance map (U-Matrix)
-activation_map = som_rep.activation_map        # Activation response map
-qe = som_rep.quantization_error                # Quantization Error (QE)
-te = som_rep.topographic_error                 # Topographic Error (TE)
+som = som_rep.som                                  # Underlying MiniSom instance
+distance_map = som_rep.distance_map                # Distance map (U-Matrix)
+activation_map = som_rep.activation_map            # Activation response map
+qe = som_rep.quantization_error                    # Quantization Error (QE)
+te = som_rep.topographic_error                     # Topographic Error (TE)
+te_hops_sum = som_rep.topographic_error_hops_sum   # Total excess TE hops
+te_hops_max = som_rep.topographic_error_hops_max   # Max excess TE hops
 ```
 
 > [!TIP]

@@ -65,6 +65,16 @@ class SomRepresentation():
         self.__require_fitted()
         return self.TE_
 
+    @property
+    def topographic_error_hops_sum(self):
+        self.__require_fitted()
+        return self.TE_hops_sum_
+
+    @property
+    def topographic_error_hops_max(self):
+        self.__require_fitted()
+        return self.TE_hops_max_
+
     def fit_online(self, X, num_iteration=20, use_epochs=True, random_order=True):
         self.fit_type_ = "online"
         self.fit_hyperparams_ = {
@@ -122,6 +132,8 @@ class SomRepresentation():
         self.unique_b2mu_counts_ = unique_b2mu_counts
         self.unique_b2mu_distances_ = unique_b2mu_distances
 
+        self.TE_hops_sum_, self.TE_hops_max_ = self._calc_topographic_error_hops()
+
         self.fitted_ = True
 
         if self.verbose:
@@ -157,6 +169,21 @@ class SomRepresentation():
         unique_b2mu_edges, unique_b2mu_flat_inds, unique_b2mu_counts = np.unique(reordered_b2mu_edges, axis=0, return_index=True, return_counts=True)
 
         return unique_b2mu_edges, unique_b2mu_counts, b2mu_flat_inds_distance[unique_b2mu_flat_inds]
+
+    def _calc_topographic_error_hops(self):
+        if np.prod(self.lattice_shape_) == 1:
+            return float("nan"), float("nan")
+
+        edges = self.unique_b2mu_edges_
+        counts = self.unique_b2mu_counts_
+
+        dx = np.abs(edges[:, 2] - edges[:, 0])
+        dy = np.abs(edges[:, 3] - edges[:, 1])
+        excess_hops = np.maximum(0.0, np.maximum(dx, dy) - 1.0)
+
+        hops_sum = float(np.sum(counts * excess_hops))
+        hops_max = float(np.max(excess_hops)) if len(excess_hops) > 0 else 0.0
+        return hops_sum, hops_max
 
     def __require_fitted(self):
         assert hasattr(self, "fitted_") and self.fitted_, "This SOM representation has not been fitted yet."

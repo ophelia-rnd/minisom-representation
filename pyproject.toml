@@ -15,8 +15,8 @@ dynamic = ["version"]
 # Core dependencies installed when users run `pip install minisom-representation`
 dependencies = [
     "numpy",
-    "matplotlib",
-    "minisom"
+    "minisom",
+    "plotly",
 ]
 
 [project.urls]
